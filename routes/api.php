@@ -139,73 +139,81 @@ Route::get('/showtimes/tdl', [ShowtimesController::class, 'tdl']);
  * イベント管理
  * --------------------------------------------------------------------------
  */
-// トークン認証 + ドメイン制限ルート
-// Route::middleware(['auth.token', 'check.origin'])->group(function () {
-    // GET:イベント-イベント一覧取得API
-    Route::get('/admin/events', [EventsController::class, 'index']);
-    // GET:イベント-イベント詳細取得API
-    Route::get('/admin/events/{id}', [EventsController::class, 'show']);
+// 参照系は認証なし（公開のイベントカレンダーからも一覧取得APIを利用しているため）
+// GET:イベント-イベント一覧取得API
+Route::get('/admin/events', [EventsController::class, 'index']);
+// GET:イベント-イベント詳細取得API
+Route::get('/admin/events/{id}', [EventsController::class, 'show']);
+
+// 更新系はトークン認証 + ドメイン制限ルート
+Route::middleware(['auth.token', 'check.origin'])->group(function () {
     // POST:イベント-イベント登録API（複数件対応）
     Route::post('/admin/events', [EventsController::class, 'store']);
-// });
+});
 
 /*
  * --------------------------------------------------------------------------
  * タレント管理
  * --------------------------------------------------------------------------
  */
-// トークン認証 + ドメイン制限ルート
-// Route::middleware(['auth.token', 'check.origin'])->group(function () {
-    // GET:タレント-タレント一覧取得API
-    Route::get('/admin/talents', [TalentsController::class, 'index']);
-    // GET:タレント-タレント詳細取得API
-    Route::get('/admin/talents/{id}', [TalentsController::class, 'show']);
+// 参照系は認証なし
+// GET:タレント-タレント一覧取得API
+Route::get('/admin/talents', [TalentsController::class, 'index']);
+// GET:タレント-タレント詳細取得API
+Route::get('/admin/talents/{id}', [TalentsController::class, 'show']);
+
+// 更新系はトークン認証 + ドメイン制限ルート
+Route::middleware(['auth.token', 'check.origin'])->group(function () {
     // POST:タレント-タレント登録API
     Route::post('/admin/talents', [TalentsController::class, 'store']);
     // PUT:タレント-タレント更新API
     Route::put('/admin/talents/{id}', [TalentsController::class, 'update']);
     // DELETE:タレント-タレント削除API
     Route::delete('/admin/talents/{id}', [TalentsController::class, 'destroy']);
-// });
+});
 
 /*
  * --------------------------------------------------------------------------
  * 楽曲一覧管理
  * --------------------------------------------------------------------------
  */
-// トークン認証 + ドメイン制限ルート
-// Route::middleware(['auth.token', 'check.origin'])->group(function () {
-    // GET:楽曲一覧管理-楽曲一覧取得API
-    Route::get('/admin/talent-music', [AdminTalentMusicController::class, 'index']);
-    // GET:楽曲一覧管理-楽曲詳細取得API
-    Route::get('/admin/talent-music/{id}', [AdminTalentMusicController::class, 'show']);
+// 参照系は認証なし
+// GET:楽曲一覧管理-楽曲一覧取得API
+Route::get('/admin/talent-music', [AdminTalentMusicController::class, 'index']);
+// GET:楽曲一覧管理-楽曲詳細取得API
+Route::get('/admin/talent-music/{id}', [AdminTalentMusicController::class, 'show']);
+
+// 更新系はトークン認証 + ドメイン制限ルート
+Route::middleware(['auth.token', 'check.origin'])->group(function () {
     // POST:楽曲一覧管理-楽曲登録API
     Route::post('/admin/talent-music', [AdminTalentMusicController::class, 'store']);
     // PUT:楽曲一覧管理-楽曲更新API
     Route::put('/admin/talent-music/{id}', [AdminTalentMusicController::class, 'update']);
     // DELETE:楽曲一覧管理-楽曲削除API
     Route::delete('/admin/talent-music/{id}', [AdminTalentMusicController::class, 'destroy']);
-// });
+});
 
 /*
  * --------------------------------------------------------------------------
  * プレイリスト管理（楽曲一覧画面に表示する YouTube プレイリスト）
  * --------------------------------------------------------------------------
  */
-// トークン認証 + ドメイン制限ルート（他の管理APIと同様、現状は未適用）
-// Route::middleware(['auth.token', 'check.origin'])->group(function () {
-    // GET:プレイリスト管理-プレイリスト一覧取得API（非表示含む）
-    Route::get('/admin/music-playlists', [AdminMusicPlaylistsController::class, 'index']);
-    // GET:プレイリスト管理-プレイリスト詳細取得API
-    Route::get('/admin/music-playlists/{id}', [AdminMusicPlaylistsController::class, 'show']);
+// 参照系は認証なし
+// GET:プレイリスト管理-プレイリスト一覧取得API（非表示含む）
+Route::get('/admin/music-playlists', [AdminMusicPlaylistsController::class, 'index']);
+// GET:プレイリスト管理-プレイリスト詳細取得API
+Route::get('/admin/music-playlists/{id}', [AdminMusicPlaylistsController::class, 'show']);
+// GET:プレイリスト管理-紐付け楽曲一覧取得API（並び順・楽曲ごとのタレント付き）
+Route::get('/admin/music-playlists/{id}/music', [AdminMusicPlaylistMusicController::class, 'index']);
+
+// 更新系はトークン認証 + ドメイン制限ルート
+Route::middleware(['auth.token', 'check.origin'])->group(function () {
     // POST:プレイリスト管理-プレイリスト登録API
     Route::post('/admin/music-playlists', [AdminMusicPlaylistsController::class, 'store']);
     // PUT:プレイリスト管理-プレイリスト更新API
     Route::put('/admin/music-playlists/{id}', [AdminMusicPlaylistsController::class, 'update']);
     // DELETE:プレイリスト管理-プレイリスト削除API（紐付け楽曲・楽曲ごとのタレント紐付けも削除）
     Route::delete('/admin/music-playlists/{id}', [AdminMusicPlaylistsController::class, 'destroy']);
-    // GET:プレイリスト管理-紐付け楽曲一覧取得API（並び順・楽曲ごとのタレント付き）
-    Route::get('/admin/music-playlists/{id}/music', [AdminMusicPlaylistMusicController::class, 'index']);
     // PUT:プレイリスト管理-紐付け楽曲更新API（指定された楽曲・順序・タレントで置き換え）
     Route::put('/admin/music-playlists/{id}/music', [AdminMusicPlaylistMusicController::class, 'update']);
-// });
+});
